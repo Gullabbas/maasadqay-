@@ -188,7 +188,7 @@ const TEST_CASES: TestCase[] = [
   { query: "parcel number MS-241129-3321 kahan pohncha", expectedDecisionType: "order_lookup" },
 
   // ==========================================
-  // PRODUCT CATALOG LOOKUPS (6 cases)
+  // PRODUCT CATALOG & RECOMMENDATION LOOKUPS
   // ==========================================
   { query: "BCSRC20 ka price kya hai?", expectedDecisionType: "catalog_lookup" },
   { query: "BCSRC21 linen co-ord set sizes", expectedDecisionType: "catalog_lookup" },
@@ -196,6 +196,16 @@ const TEST_CASES: TestCase[] = [
   { query: "TD02 ribbed organic suit details", expectedDecisionType: "catalog_lookup" },
   { query: "ACC01 beanie cap and mittens price", expectedDecisionType: "catalog_lookup" },
   { query: "TDCR01 price and fabric", expectedDecisionType: "catalog_lookup" },
+  { query: "can you tell me best kurta", expectedDecisionType: "catalog_lookup" },
+  { query: "which kurta is best for boys", expectedDecisionType: "catalog_lookup" },
+  { query: "konsa kurta sab se acha hai", expectedDecisionType: "catalog_lookup" },
+  { query: "best toddler suit", expectedDecisionType: "catalog_lookup" },
+  { query: "recommend a summer co-ord set", expectedDecisionType: "catalog_lookup" },
+  { query: "waistcoat for wedding", expectedDecisionType: "catalog_lookup" },
+  { query: "prince coat price", expectedDecisionType: "catalog_lookup" },
+  { query: "BEW01 details", expectedDecisionType: "catalog_lookup" },
+  { query: "BEW02 price", expectedDecisionType: "catalog_lookup" },
+  { query: "what do you recommend for baby", expectedDecisionType: "catalog_lookup" },
 
   // ==========================================
   // BUY INTENT FLOWS (5 cases)

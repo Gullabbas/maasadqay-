@@ -20,6 +20,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import { Product } from "@/types";
+import { PRODUCTS } from "@/data/catalog";
 
 interface MessageItem {
   id: string;
@@ -249,7 +250,12 @@ export default function SupportChatWidget({
   };
 
   const handleChipClick = (chip: string) => {
-    if (chip === "Place an order" || chip === "Switch to Order Mode" || chip === "Start Order" || chip === "Place an order (COD)") {
+    if (
+      chip === "Place an order" ||
+      chip === "Switch to Order Mode" ||
+      chip === "Start Order" ||
+      chip === "Place an order (COD)"
+    ) {
       onSwitchToOrder();
       return;
     }
@@ -257,8 +263,13 @@ export default function SupportChatWidget({
       window.open("https://wa.me/923154245424", "_blank");
       return;
     }
-    if (chip.startsWith("Order ") && chip.includes("(COD)")) {
-      onSwitchToOrder();
+    if (chip.startsWith("Order ")) {
+      const product = PRODUCTS.find(
+        (p) =>
+          chip.toUpperCase().includes(p.sku.toUpperCase()) ||
+          chip.toLowerCase().includes(p.name.toLowerCase().split(" ")[0])
+      );
+      onSwitchToOrder(product);
       return;
     }
     handleSendMessage(chip);

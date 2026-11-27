@@ -164,14 +164,81 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 6. Category Browsing Chips
+    // 6. Category Browsing Chips & Smart Product Search
     if (
-      text.includes("boys wear") ||
-      text.includes("boys") ||
+      text.includes("kurta") ||
+      text.includes("kurte") ||
       text.includes("eastern kurta") ||
       text.includes("eastern wear") ||
-      text.includes("kurta") ||
-      text === "boys"
+      text.includes("festive") ||
+      text.includes("eid") ||
+      text.includes("shalwar kameez")
+    ) {
+      const kurtaItems = PRODUCTS.filter(
+        (p) =>
+          p.subCollection === "eastern-wear" ||
+          p.tags.includes("kurta") ||
+          p.name.toLowerCase().includes("kurta")
+      ).slice(0, 4);
+      return NextResponse.json({
+        reply: `Here are our finest handcrafted Boys Eastern Kurtas & Festive Suits crafted in Lahore:`,
+        products: kurtaItems,
+        chips: kurtaItems.map((p) => `Pick ${p.sku}`),
+        sessionState: { ...state, step: "browsing" },
+      });
+    }
+
+    if (
+      text.includes("waistcoat") ||
+      text.includes("waskat") ||
+      text.includes("3 piece") ||
+      text.includes("wedding") ||
+      text.includes("shadi") ||
+      text.includes("walima")
+    ) {
+      const formalItems = PRODUCTS.filter(
+        (p) => p.sku === "BEW03" || p.sku === "BEW04" || p.sku === "BEW01"
+      );
+      return NextResponse.json({
+        reply: `Here are our signature wedding and formal ceremony sets:`,
+        products: formalItems,
+        chips: formalItems.map((p) => `Pick ${p.sku}`),
+        sessionState: { ...state, step: "browsing" },
+      });
+    }
+
+    if (text.includes("prince coat") || text.includes("prince suit")) {
+      const princeItems = PRODUCTS.filter((p) => p.sku === "BEW04" || p.sku === "BEW03");
+      return NextResponse.json({
+        reply: `Here are our regal prince coats and formal wear:`,
+        products: princeItems,
+        chips: princeItems.map((p) => `Pick ${p.sku}`),
+        sessionState: { ...state, step: "browsing" },
+      });
+    }
+
+    if (
+      text.includes("coord") ||
+      text.includes("co-ord") ||
+      text.includes("summer set") ||
+      text.includes("casual set")
+    ) {
+      const coordItems = PRODUCTS.filter(
+        (p) => p.subCollection === "co-ord-sets" || p.subCollection === "2-pc-outfits"
+      ).slice(0, 4);
+      return NextResponse.json({
+        reply: `Here are our bestselling ultra-breathable combed cotton Co-ord sets:`,
+        products: coordItems,
+        chips: coordItems.map((p) => `Pick ${p.sku}`),
+        sessionState: { ...state, step: "browsing" },
+      });
+    }
+
+    if (
+      text.includes("boys wear") ||
+      text.includes("boys collection") ||
+      text === "boys" ||
+      text.includes("boys")
     ) {
       const boysItems = PRODUCTS.filter((p) => p.category === "boys").slice(0, 4);
       return NextResponse.json({
