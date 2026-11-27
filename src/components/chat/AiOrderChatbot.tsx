@@ -20,6 +20,7 @@ import { useChatUIStore, useCartStore } from "@/lib/store";
 import { SITE_CONFIG } from "@/lib/config";
 import { formatPrice } from "@/lib/utils";
 import { Product } from "@/types";
+import SupportChatWidget from "@/features/support/components/SupportChatWidget";
 
 interface ChatMessage {
   id: string;
@@ -38,11 +39,16 @@ interface ChatMessage {
   chips?: string[];
 }
 
-export default function AiOrderChatbot() {
+export default function AiOrderChatbot({
+  isSupportEnabled = true,
+}: {
+  isSupportEnabled?: boolean;
+}) {
   const { isOpen, closeChat, toggleChat } = useChatUIStore();
   const cartItems = useCartStore((s) => s.items);
   const clearCart = useCartStore((s) => s.clearCart);
 
+  const [chatMode, setChatMode] = useState<"order" | "support">("order");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isTyping, setIsTyping] = useState(false);
@@ -66,8 +72,8 @@ export default function AiOrderChatbot() {
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
       chips:
         cartItems.length > 0
-          ? ["Checkout Bag Items (COD)", "Boys Eastern Wear", "Toddler Range", "Kids Accessories"]
-          : ["Boys Eastern Wear", "Toddler Range", "Kids Accessories", "Clearance Deals"],
+          ? ["Checkout Bag Items (COD)", "Boys Eastern Wear", "Toddler Range", "Help & Support (24/7)"]
+          : ["Boys Eastern Wear", "Toddler Range", "Kids Accessories", "Help & Support (24/7)"],
     };
     setMessages([initialGreeting]);
 
@@ -243,64 +249,110 @@ export default function AiOrderChatbot() {
         <div
           className="fixed inset-0 sm:inset-auto sm:bottom-24 sm:right-6 sm:w-[420px] sm:h-[600px] h-dvh bg-surface-pure sm:rounded-3xl shadow-modal border sm:border border-brand-100 flex flex-col z-50 overflow-hidden animate-in slide-in-from-bottom-3 duration-200"
         >
-          {/* Sticky Header with Prominent Close Button */}
-          <div className="p-3 sm:p-4 bg-brand-900 text-white flex items-center justify-between shadow-sm flex-shrink-0 sticky top-0 z-20">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-1 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner">
-                <Image
-                  src="/images/logo.png"
-                  alt="Maa Sadqay Assistant"
-                  width={36}
-                  height={36}
-                  className="object-contain"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5 font-display font-bold text-xs sm:text-sm truncate">
-                  <span>Maa Sadqay Concierge</span>
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+          {chatMode === "support" ? (
+            <SupportChatWidget
+              onSwitchToOrder={(prod) => {
+                setChatMode("order");
+                if (prod) {
+                  handleSend(`Order ${prod.name} (${prod.sku})`);
+                }
+              }}
+              onClose={closeChat}
+            />
+          ) : (
+            <>
+              {/* Sticky Header with Prominent Close Button */}
+              <div className="p-3 sm:p-4 bg-brand-900 text-white flex items-center justify-between shadow-sm flex-shrink-0 sticky top-0 z-20">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white p-1 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-inner">
+                    <Image
+                      src="/images/logo.png"
+                      alt="Maa Sadqay Assistant"
+                      width={36}
+                      height={36}
+                      className="object-contain"
+                    />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5 font-display font-bold text-xs sm:text-sm truncate">
+                      <span>Maa Sadqay Order Concierge</span>
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+                    </div>
+                    <div className="text-[10px] sm:text-[11px] text-brand-200 truncate">
+                      Real-Time COD Order Placement • Lahore
+                    </div>
+                  </div>
                 </div>
-                <div className="text-[10px] sm:text-[11px] text-brand-200 truncate">
-                  24/7 AI Store Concierge • Lahore
+
+                {/* Header Actions */}
+                <div className="flex items-center gap-1.5 flex-shrink-0">
+                  {isSupportEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => setChatMode("support")}
+                      className="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 text-xs font-semibold flex items-center gap-1 transition-all"
+                      title="Switch to Help & Support"
+                    >
+                      <Sparkles className="w-3 h-3 text-amber-400" />
+                      <span>Support</span>
+                    </button>
+                  )}
+
+                  <a
+                    href={SITE_CONFIG.contact.whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Talk to human on WhatsApp"
+                    className="p-2 rounded-xl text-emerald-400 hover:bg-white/10 transition-colors"
+                    aria-label="WhatsApp Support"
+                  >
+                    <Phone className="w-4 h-4" />
+                  </a>
+
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    title="Restart chat"
+                    className="p-2 rounded-xl text-brand-200 hover:text-white hover:bg-white/10 transition-colors"
+                    aria-label="Reset chat"
+                  >
+                    <RotateCcw className="w-4 h-4" />
+                  </button>
+
+                  {/* Prominent Easy-to-Tap Close Button */}
+                  <button
+                    type="button"
+                    onClick={closeChat}
+                    className="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 border border-white/20 shadow-xs cursor-pointer"
+                    aria-label="Close chat"
+                  >
+                    <X className="w-4 h-4" />
+                    <span>Close</span>
+                  </button>
                 </div>
               </div>
-            </div>
 
-            {/* Header Actions */}
-            <div className="flex items-center gap-1.5 flex-shrink-0">
-              <a
-                href={SITE_CONFIG.contact.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                title="Talk to human on WhatsApp"
-                className="p-2 rounded-xl text-emerald-400 hover:bg-white/10 transition-colors"
-                aria-label="WhatsApp Support"
-              >
-                <Phone className="w-4 h-4" />
-              </a>
-
-              <button
-                type="button"
-                onClick={handleReset}
-                title="Restart chat"
-                className="p-2 rounded-xl text-brand-200 hover:text-white hover:bg-white/10 transition-colors"
-                aria-label="Reset chat"
-              >
-                <RotateCcw className="w-4 h-4" />
-              </button>
-
-              {/* Prominent Easy-to-Tap Close Button */}
-              <button
-                type="button"
-                onClick={closeChat}
-                className="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 border border-white/20 shadow-xs cursor-pointer"
-                aria-label="Close chat"
-              >
-                <X className="w-4 h-4" />
-                <span>Close</span>
-              </button>
-            </div>
-          </div>
+              {/* Mode Switcher Tabs */}
+              {isSupportEnabled && (
+                <div className="bg-[#36190e] px-3 py-1.5 flex items-center justify-center gap-1.5 border-b border-[#29130b] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setChatMode("order")}
+                    className="flex-1 py-1 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 bg-white text-[#462012] shadow-sm"
+                  >
+                    <ShoppingBag className="w-3.5 h-3.5" />
+                    <span>Place an Order</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setChatMode("support")}
+                    className="flex-1 py-1 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 text-amber-200/80 hover:text-white transition-all"
+                  >
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <span>Help & Support</span>
+                  </button>
+                </div>
+              )}
 
           {/* Messages Area: Scrollable without any blur races */}
           <div
@@ -507,12 +559,16 @@ export default function AiOrderChatbot() {
                       <button
                         key={idx}
                         type="button"
-                        onClick={() =>
+                        onClick={() => {
+                          if (chip === "Help & Support (24/7)" || chip === "Customer Support") {
+                            setChatMode("support");
+                            return;
+                          }
                           handleSend(
                             chip,
                             chip.toLowerCase().includes("confirm") ? "confirm_order" : undefined
-                          )
-                        }
+                          );
+                        }}
                         className="px-3 py-1.5 rounded-full bg-white border border-brand-200 text-[11px] font-semibold text-ink-primary hover:text-white hover:bg-brand-500 hover:border-brand-500 transition-all shadow-xs active:scale-95"
                       >
                         {chip}
@@ -580,6 +636,8 @@ export default function AiOrderChatbot() {
               <span>0315-4245424</span>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
     </>

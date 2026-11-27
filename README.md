@@ -123,6 +123,56 @@ node scripts/test-order-flow.cjs
 
 ---
 
+## 🤖 Smart Customer Support System (Zero Paid AI API Required)
+
+Maa Sadqay features an autonomous hybrid multilingual customer support engine that operates 100% locally with zero external API costs.
+
+### Features
+- **Multilingual Understanding:** Understands English, Roman Urdu (`"delivery kitne din mein hogi"`, `"size chart bhej dain"`), and Urdu script (`"ڈیلیوری کتنے دن میں ہوگی"`).
+- **Unified Launcher:** A single launcher at bottom-right with instant mode switching: **Place an Order** (existing order assistant) vs **Help & Support** (new support engine).
+- **Human Handoff Bridge:** Free Telegram bot bridge direct to team members' phones, with WhatsApp one-tap fallback (`0315-4245424`) and callback ticket creation.
+- **Admin Command Center:** Password-gated dashboard at `/admin/support` with unanswered questions inbox and 1-click FAQ promotion.
+
+### Automated Test Suites
+Run the 140-case multilingual support bot test suite:
+```bash
+node scripts/test-support-engine.cjs
+```
+Run the 9-case commerce & order flow regression suite:
+```bash
+node scripts/test-order-flow.cjs
+```
+
+### Environment Variables & Telegram Setup
+Configure in your `.env.local` or Vercel project settings:
+```ini
+# Feature flag to toggle support bot (defaults to true)
+NEXT_PUBLIC_SUPPORT_BOT_ENABLED=true
+
+# Admin Password for /admin/support
+SUPPORT_ADMIN_PASSWORD=maasadqay2026
+
+# Optional: Telegram Support Team Bridge
+TELEGRAM_BOT_TOKEN=your_bot_token_from_botfather
+TELEGRAM_SUPPORT_CHAT_ID=your_private_group_chat_id
+TELEGRAM_WEBHOOK_SECRET=your_random_secret_token
+```
+
+#### One-Time Telegram Webhook Registration
+To connect your Telegram bot to your live site, run:
+```bash
+curl -F "url=https://maasadqay.vercel.app/api/support/telegram-webhook" \
+     -F "secret_token=YOUR_WEBHOOK_SECRET" \
+     https://api.telegram.org/bot<YOUR_TELEGRAM_BOT_TOKEN>/setWebhook
+```
+
+### Rollback Steps
+If you ever need to disable the support assistant immediately:
+1. In Vercel Project Settings -> Environment Variables, set `NEXT_PUBLIC_SUPPORT_BOT_ENABLED=false` and redeploy, OR
+2. Revert the pull request merge from `feature/support-bot` to `main`.
+
+---
+
 ## 🌐 Deploying to Vercel
 
 1. Push this repository to GitHub or GitLab.

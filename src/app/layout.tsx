@@ -6,10 +6,11 @@ import Footer from "@/components/layout/Footer";
 import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import CartDrawer from "@/components/layout/CartDrawer";
 import SearchModal from "@/components/layout/SearchModal";
-import AiOrderChatbot from "@/components/chat/AiOrderChatbot";
 import SmoothScroll from "@/components/layout/SmoothScroll";
 import CursorSpotlight from "@/components/layout/CursorSpotlight";
 import LiveActivityPill from "@/components/layout/LiveActivityPill";
+import { SupportErrorBoundary } from "@/features/support/components/SupportErrorBoundary";
+import UnifiedChatLauncher from "@/features/support/components/UnifiedChatLauncher";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -111,7 +112,9 @@ export default function RootLayout({
           <MobileBottomNav />
           <CartDrawer />
           <SearchModal />
-          <AiOrderChatbot />
+          <SupportErrorBoundary>
+            <UnifiedChatLauncher />
+          </SupportErrorBoundary>
           <CursorSpotlight />
           <LiveActivityPill />
         </SmoothScroll>
