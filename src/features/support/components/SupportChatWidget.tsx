@@ -34,6 +34,14 @@ interface MessageItem {
   trackingUrl?: string;
   whatsappUrl?: string;
   showCallbackForm?: boolean;
+  returnTicket?: {
+    ticketId: string;
+    type: "return" | "exchange";
+    orderId?: string;
+    phone?: string;
+    status: string;
+  };
+  showReturnForm?: boolean;
 }
 
 interface SupportChatWidgetProps {
@@ -58,6 +66,14 @@ export default function SupportChatWidget({
   const [callbackPhone, setCallbackPhone] = useState("");
   const [callbackSubmitted, setCallbackSubmitted] = useState(false);
   const [callbackError, setCallbackError] = useState("");
+
+  // Return query submission state
+  const [returnName, setReturnName] = useState("");
+  const [returnOrderId, setReturnOrderId] = useState("");
+  const [returnPhone, setReturnPhone] = useState("");
+  const [returnReason, setReturnReason] = useState("Defective / Damaged");
+  const [returnSubmitted, setReturnSubmitted] = useState(false);
+  const [returnError, setReturnError] = useState("");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -186,6 +202,17 @@ export default function SupportChatWidget({
             chips: data.chips,
           };
           setMessages((prev) => [...prev, botMsg]);
+        } else if (data.type === "return_flow") {
+          const botMsg: MessageItem = {
+            id: `bot-${Date.now()}`,
+            sender: "bot",
+            text: data.text,
+            returnTicket: data.ticket,
+            showReturnForm: data.step === "ask_details_return" || data.step === "ask_details_exchange",
+            timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+            chips: data.chips,
+          };
+          setMessages((prev) => [...prev, botMsg]);
         } else if (data.type === "handoff") {
           setHumanActive(true);
           const botMsg: MessageItem = {
@@ -302,6 +329,20 @@ export default function SupportChatWidget({
     } catch {
       setCallbackError("Failed to submit request. Please WhatsApp us at 0315-4245424.");
     }
+  };
+
+  const handleReturnSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReturnError("");
+
+    if (!returnName.trim() || !returnOrderId.trim() || !returnPhone.trim()) {
+      setReturnError("Please enter your name, order ID, and phone number.");
+      return;
+    }
+
+    const payloadText = `Return Query: Name: ${returnName.trim()}, Order: ${returnOrderId.trim()}, Phone: ${returnPhone.trim()}, Reason: ${returnReason}`;
+    setReturnSubmitted(true);
+    handleSendMessage(payloadText);
   };
 
   return (
@@ -499,6 +540,89 @@ export default function SupportChatWidget({
                       </a>
                     )}
                   </div>
+                )}
+
+                {/* Return / Exchange Registered Ticket Card (if attached) */}
+                {m.returnTicket && (
+                  <div className="mt-2.5 p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 text-xs space-y-2">
+                    <div className="flex items-center justify-between">
+                      <span className="font-bold text-emerald-950 flex items-center gap-1.5">
+                        <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                        {m.returnTicket.type === "return" ? "Return Query Registered" : "Exchange Ticket Registered"}
+                      </span>
+                      <span className="font-mono font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded text-[10px]">
+                        {m.returnTicket.ticketId}
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-emerald-900/90 space-y-0.5">
+                      <div>• <strong>Order ID:</strong> {m.returnTicket.orderId}</div>
+                      <div>• <strong>Contact:</strong> {m.returnTicket.phone}</div>
+                      <div>• <strong>Status:</strong> Assigned to Lahore QA Department (TCS Pickup Scheduled)</div>
+                    </div>
+                    <a
+                      href="https://wa.me/923154245424"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block text-center bg-emerald-700 hover:bg-emerald-800 text-white py-1.5 rounded-lg font-semibold text-[11px] transition-all shadow-xs"
+                    >
+                      WhatsApp Lahore QA Support
+                    </a>
+                  </div>
+                )}
+
+                {/* Structured Return Details Form (if requesting details) */}
+                {m.showReturnForm && !returnSubmitted && (
+                  <form
+                    onSubmit={handleReturnSubmit}
+                    className="mt-3 p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-2 text-xs"
+                  >
+                    <span className="font-bold text-stone-800 block">
+                      Submit Return & Refund Details:
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Your Full Name"
+                      value={returnName}
+                      onChange={(e) => setReturnName(e.target.value)}
+                      className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs text-stone-800 outline-none focus:border-[#462012]"
+                    />
+                    <input
+                      type="text"
+                      required
+                      placeholder="Order ID (e.g. MS-261128-4821)"
+                      value={returnOrderId}
+                      onChange={(e) => setReturnOrderId(e.target.value)}
+                      className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs text-stone-800 outline-none focus:border-[#462012]"
+                    />
+                    <input
+                      type="tel"
+                      required
+                      placeholder="Mobile Number (03XX-XXXXXXX)"
+                      value={returnPhone}
+                      onChange={(e) => setReturnPhone(e.target.value)}
+                      className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs text-stone-800 outline-none focus:border-[#462012]"
+                    />
+                    <select
+                      value={returnReason}
+                      onChange={(e) => setReturnReason(e.target.value)}
+                      className="w-full bg-white border border-stone-300 rounded-lg px-2.5 py-1.5 text-xs text-stone-800 outline-none focus:border-[#462012]"
+                    >
+                      <option value="Defective / Damaged Item">Defective / Damaged Item</option>
+                      <option value="Size Issue (Exchange Wanted)">Size Issue (Exchange Wanted)</option>
+                      <option value="Color / Design Preference">Color / Design Preference</option>
+                      <option value="Customer Insists on Full Return">Customer Insists on Full Return</option>
+                    </select>
+
+                    {returnError && <p className="text-[11px] text-red-600 font-semibold">{returnError}</p>}
+
+                    <button
+                      type="submit"
+                      className="w-full bg-[#462012] hover:bg-[#34180d] text-white py-1.5 rounded-lg font-bold text-[11px] transition-all shadow-xs"
+                    >
+                      Submit Return Query in System
+                    </button>
+                  </form>
                 )}
 
                 {/* WhatsApp Button (for handoffs & fallbacks) */}

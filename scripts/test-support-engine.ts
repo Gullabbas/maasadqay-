@@ -67,10 +67,10 @@ const TEST_CASES: TestCase[] = [
   { query: "how many days for size exchange?", expectedLang: "en", expectedIntent: "return_exchange_policy", expectedDecisionType: "answer" },
   { query: "size exchange kitne din mein ho sakta hai?", expectedLang: "roman", expectedIntent: "return_exchange_policy", expectedDecisionType: "answer" },
   { query: "ریٹرن اور ایکسچینج پالیسی", expectedLang: "ur", expectedIntent: "return_exchange_policy", expectedDecisionType: "answer" },
-  { query: "parcel damaged or wrong size mila", expectedLang: "roman", expectedIntent: "damaged_item", expectedDecisionType: "answer" },
-  { query: "i received a damaged product", expectedLang: "en", expectedIntent: "damaged_item", expectedDecisionType: "answer" },
+  { query: "parcel damaged or wrong size mila", expectedLang: "roman", expectedIntent: "damaged_item", expectedDecisionType: "return_flow" },
+  { query: "i received a damaged product", expectedLang: "en", expectedIntent: "damaged_item", expectedDecisionType: "return_flow" },
   { query: "wrong item was delivered", expectedLang: "en", expectedIntent: "damaged_item", expectedDecisionType: "answer" },
-  { query: "kapra kharab nikla", expectedLang: "roman", expectedIntent: "damaged_item", expectedDecisionType: "answer" },
+  { query: "kapra kharab nikla", expectedLang: "roman", expectedIntent: "damaged_item", expectedDecisionType: "return_flow" },
   { query: "can i get my money back refund", expectedLang: "en", expectedIntent: "refund_process", expectedDecisionType: "answer" },
   { query: "refund kitne din mein milega", expectedLang: "roman", expectedIntent: "refund_process", expectedDecisionType: "answer" },
   { query: "ریفرنڈ کیسے ملے گا", expectedLang: "ur", expectedIntent: "refund_process", expectedDecisionType: "answer" },
@@ -215,6 +215,26 @@ const TEST_CASES: TestCase[] = [
   { query: "how can i checkout my bag", expectedDecisionType: "buy_flow" },
   { query: "place order via cash on delivery", expectedDecisionType: "buy_flow" },
   { query: "order book karein mera", expectedDecisionType: "buy_flow" },
+
+  // ==========================================
+  // ORDER TRACKING & UNDELIVERED INQUIRIES
+  // ==========================================
+  { query: "okay my order is not delivered tell me where it is", expectedDecisionType: "order_lookup" },
+  { query: "where is my order", expectedDecisionType: "order_lookup" },
+  { query: "order nahi mila abhi tak", expectedDecisionType: "order_lookup" },
+  { query: "cancel my order", expectedDecisionType: "answer" },
+  { query: "cancel order MS-261128-4821", expectedDecisionType: "order_lookup" },
+
+  // ==========================================
+  // RETURN & EXCHANGE RETENTION & FLOWS
+  // ==========================================
+  { query: "i want to return this dress", expectedDecisionType: "return_flow" },
+  { query: "wapsi karni hai suit ki", expectedDecisionType: "return_flow" },
+  { query: "size chota hai fitting issue", expectedDecisionType: "return_flow" },
+  { query: "color pasand nahi different shade", expectedDecisionType: "return_flow" },
+  { query: "damaged product defective mila", expectedDecisionType: "return_flow" },
+  { query: "proceed with return", expectedDecisionType: "return_flow" },
+  { query: "Return Query: Name: Fatima, Order: MS-261128-4821, Phone: 0315-4245424, Reason: Defective", expectedDecisionType: "return_flow" },
 ];
 
 async function runTests() {

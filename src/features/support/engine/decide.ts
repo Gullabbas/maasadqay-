@@ -1,6 +1,7 @@
 import { matchIntent, MatchResult } from "./match";
 import { lookupCatalog, CatalogLookupResult } from "./catalog-lookup";
 import { lookupOrder, OrderLookupResult } from "./order-lookup";
+import { handleReturns, ReturnHandlingResult } from "./returns-handler";
 import { Lang } from "@/data/support/types";
 
 // Explicit questions asking if the assistant is an AI or bot
@@ -25,6 +26,7 @@ export type Decision =
   | { type: "handoff"; reason: DecisionReason }
   | { type: "buy_flow"; prompt?: string }
   | { type: "order_lookup"; result: OrderLookupResult }
+  | { type: "return_flow"; result: ReturnHandlingResult }
   | { type: "catalog_lookup"; result: CatalogLookupResult }
   | { type: "answer"; entryId: string; confidence: number; verified: boolean }
   | { type: "clarify"; options: string[] };
@@ -65,10 +67,26 @@ export function decide(
     return { type: "handoff", reason: "angry" };
   }
 
-  // 4. Check Order Tracking Reference (e.g. MS-241128-4821)
+  // 4a. Check Return & Exchange Intent FIRST if return/defect keywords are present
+  const hasReturnOrExchange =
+    /(return|refund|wapsi|wapis|exchange|replace|badalna|defective|damaged|kharab|fitting|too tight|too big|chota hai|bara hai|واپسی|ریٹرن)/i.test(text);
+  if (hasReturnOrExchange) {
+    const returnRes = handleReturns(text, context.lang || "en");
+    if (returnRes.handled) {
+      return { type: "return_flow", result: returnRes };
+    }
+  }
+
+  // 4b. Check Order Tracking Reference & Live Status
   const orderRes = lookupOrder(text, context.lang || "en");
   if (orderRes.detected) {
     return { type: "order_lookup", result: orderRes };
+  }
+
+  // 4c. General Return & Exchange Flow fallback
+  const returnRes = handleReturns(text, context.lang || "en");
+  if (returnRes.handled) {
+    return { type: "return_flow", result: returnRes };
   }
 
   // 5. Check Buy Intent (e.g. "I want to place an order", "suit order karna hai")

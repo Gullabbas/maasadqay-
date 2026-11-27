@@ -26,7 +26,7 @@ const RECOMMEND_WORDS = new Set([
   "best", "top", "recommend", "recommended", "recommendation", "suggest", "suggestion",
   "popular", "trending", "bestseller", "bestselling", "favorite", "favourite",
   "acha", "achha", "achhi", "behtareen", "sabse", "sab se", "konsa", "kaunsa",
-  "pasand", "kya loon", "what should i buy", "what to buy"
+  "kya loon", "what should i buy", "what to buy"
 ]);
 
 /**

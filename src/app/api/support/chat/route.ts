@@ -10,6 +10,7 @@ import {
   appendMessage,
   logUnanswered,
   recordIntent,
+  createTicket,
 } from "@/features/support/store";
 
 const ChatRequestSchema = z.object({
@@ -95,10 +96,53 @@ export async function POST(req: Request) {
       return NextResponse.json({
         ok: true,
         type: "order_lookup",
+        lookupType: res.type,
         text,
         lang,
         orderId: res.orderId,
         trackingUrl: res.trackingUrl,
+        chips: res.quickChips,
+        withinHours,
+      });
+    }
+
+    // 2b. Return & Exchange Flow Decision (Retention, Motivation & Ticket Submission)
+    if (decision.type === "return_flow") {
+      const res = decision.result;
+      const text = res.message ? res.message[lang] || res.message.en : "";
+      await recordIntent(
+        res.step === "submitted_return"
+          ? "return_request"
+          : res.step === "submitted_exchange"
+          ? "exchange_request"
+          : "return_inquiry"
+      );
+
+      // If customer submitted a return or exchange ticket, register it in the system
+      if (res.ticket) {
+        await createTicket({
+          cid,
+          name: name || res.ticket.name || "Customer",
+          phone: phone || res.ticket.phone || "0315-4245424",
+          pageUrl,
+          reason: res.ticket.type === "return" ? "return_request" : "exchange_request",
+          lastMessage: `[${res.ticket.ticketId}] Order: ${res.ticket.orderId} - ${message}`,
+        });
+      }
+
+      await appendMessage(cid, {
+        role: "bot",
+        text,
+        at: Date.now(),
+      });
+
+      return NextResponse.json({
+        ok: true,
+        type: "return_flow",
+        step: res.step,
+        text,
+        lang,
+        ticket: res.ticket,
         chips: res.quickChips,
         withinHours,
       });
