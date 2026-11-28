@@ -222,19 +222,32 @@ const TEST_CASES: TestCase[] = [
   { query: "okay my order is not delivered tell me where it is", expectedDecisionType: "order_lookup" },
   { query: "where is my order", expectedDecisionType: "order_lookup" },
   { query: "order nahi mila abhi tak", expectedDecisionType: "order_lookup" },
+  { query: "Muja parcel receive ni huva", expectedDecisionType: "order_lookup", expectedLang: "roman" },
+  { query: "parcel abhi tak receive nahi hua", expectedDecisionType: "order_lookup", expectedLang: "roman" },
   { query: "cancel my order", expectedDecisionType: "answer" },
   { query: "cancel order MS-261128-4821", expectedDecisionType: "order_lookup" },
 
   // ==========================================
-  // RETURN & EXCHANGE RETENTION & FLOWS
+  // RETURN & EXCHANGE RETENTION & FLOWS (INCLUDING WHATSAPP & TOO SMALL)
   // ==========================================
   { query: "i want to return this dress", expectedDecisionType: "return_flow" },
   { query: "wapsi karni hai suit ki", expectedDecisionType: "return_flow" },
+  { query: "too small", expectedDecisionType: "return_flow" },
+  { query: "too big", expectedDecisionType: "return_flow" },
+  { query: "tight hai", expectedDecisionType: "return_flow" },
+  { query: "Muja size ma issue he.", expectedDecisionType: "return_flow", expectedLang: "roman" },
   { query: "size chota hai fitting issue", expectedDecisionType: "return_flow" },
+  { query: "size does not fit", expectedDecisionType: "return_flow" },
+  { query: "color or design preference", expectedDecisionType: "return_flow" },
   { query: "color pasand nahi different shade", expectedDecisionType: "return_flow" },
   { query: "damaged product defective mila", expectedDecisionType: "return_flow" },
   { query: "proceed with return", expectedDecisionType: "return_flow" },
   { query: "Return Query: Name: Fatima, Order: MS-261128-4821, Phone: 0315-4245424, Reason: Defective", expectedDecisionType: "return_flow" },
+
+  // ==========================================
+  // PAKISTANI WHATSAPP CATALOG INQUIRIES
+  // ==========================================
+  { query: "Kurta shalwar ma kn kn sa size or colours hen", expectedDecisionType: "catalog_lookup", expectedLang: "roman" },
 ];
 
 async function runTests() {

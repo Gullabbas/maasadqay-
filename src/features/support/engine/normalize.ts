@@ -146,12 +146,59 @@ const ROMAN_MAP: Record<string, string> = {
 };
 
 /**
+ * Normalizes colloquial Pakistani WhatsApp Roman Urdu spellings and phonetic variations
+ * (e.g. "muja" -> "mujhe", "ni" -> "nahi", "huva" -> "hua", "hen" -> "hain", "kn kn sa" -> "kon kon se")
+ */
+export function normalizeRomanUrdu(text: string): string {
+  if (!text) return "";
+  let s = text.toLowerCase();
+
+  // Multi-word question phrases
+  s = s.replace(/\bkn\s+kn\s+(sa|se|sy)\b/g, "kon kon se");
+  s = s.replace(/\bkon\s+kon\s+(sa|se|sy)\b/g, "kon kon se");
+  s = s.replace(/\b(kn\s+sa|knsa)\b/g, "konsa");
+  s = s.replace(/\b(kn\s+se|knse)\b/g, "konse");
+
+  // First-person pronouns
+  s = s.replace(/\b(muja|muje|mje|mjhe|mko|mujko)\b/g, "mujhe");
+  s = s.replace(/\b(humain|humein|hmko)\b/g, "humein");
+
+  // Negations
+  s = s.replace(/\b(ni|nhi|nh|nai|nehi|nae)\b/g, "nahi");
+
+  // Auxiliary verbs & states
+  s = s.replace(/\b(huva|hwa|hoa|hoowa)\b/g, "hua");
+  s = s.replace(/\b(hen|hn|heen|hyn)\b/g, "hain");
+  s = s.replace(/\b(recive|recieve|recvd)\b/g, "receive");
+  s = s.replace(/\b(dlvr|delivr)\b/g, "deliver");
+
+  // Clothing & Product terminology
+  s = s.replace(/\b(shlw|shalwr)\b/g, "shalwar");
+  s = s.replace(/\b(krta)\b/g, "kurta");
+  s = s.replace(/\b(colrs?|clrs?)\b/g, "colors");
+  s = s.replace(/\b(masla|maslah)\b/g, "issue");
+
+  // Contextual "he" -> "hai"
+  s = s.replace(/\b(issue|masla|chota|bara|tight|khula|nahi|ni|mila|huva|hua|kharab|theek|karna|chahiye|aya|pohncha)\s+he\b/g, "$1 hai");
+  s = s.replace(/\bhe([.!?\s]|$)/g, "hai$1");
+
+  // Preposition "ma" / "mai" -> "mein"
+  s = s.replace(/\b(size|kurta|shalwar|suit|parcel|delivery)\s+(ma|mai)\b/g, "$1 mein");
+  s = s.replace(/\b(ma|mai)\s+(issue|masla|problem|kn|kon|kya|shamil)\b/g, "mein $2");
+
+  // Conjunction "or" / "nd" -> "aur"
+  s = s.replace(/\b(size|color|colour|rang|kameez|trouser)\s+(or|nd)\s+(size|color|colour|rang|shalwar|pajama|trouser|colors|colours)\b/g, "$1 aur $3");
+
+  return s;
+}
+
+/**
  * Strips accents, Urdu diacritics (Harakat/Tashkeel), removes special symbols,
- * converts to lowercase, and trims excessive whitespace.
+ * converts to lowercase, normalizes WhatsApp Roman Urdu variations, and trims excessive whitespace.
  */
 export function normalize(input: string): string {
   if (!input) return "";
-  return input
+  const cleaned = input
     .toLowerCase()
     .normalize("NFKD")
     // Strip Arabic/Urdu diacritics: Fatha, Damma, Kasra, Shadda, Sukun, Tanween
@@ -160,6 +207,8 @@ export function normalize(input: string): string {
     .replace(/[^\p{L}\p{N}\s]/gu, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+  return normalizeRomanUrdu(cleaned);
 }
 
 /**

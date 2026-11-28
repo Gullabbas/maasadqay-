@@ -82,13 +82,17 @@ export function lookupCatalog(query: string, lang: Lang = "en"): CatalogLookupRe
     (normQuery.includes("discount") && (normQuery.includes("code") || normQuery.includes("offer")));
 
   const isSizingGuideFaq =
-    (normQuery.includes("size chart") ||
-      normQuery.includes("chart") ||
-      normQuery.includes("measurement") ||
-      normQuery.includes("sizing") ||
-      (normQuery.includes("size") && (normQuery.includes("available") || normQuery.includes("guide") || normQuery.includes("which age")))) &&
-    !normQuery.includes("best") &&
-    !normQuery.includes("recommend");
+    normQuery.includes("size chart") ||
+    normQuery.includes("chart") ||
+    normQuery.includes("measurement") ||
+    normQuery.includes("sizing") ||
+    ((normQuery.includes("size") &&
+      (normQuery.includes("available") || normQuery.includes("guide") || normQuery.includes("which age"))) &&
+      !normQuery.includes("best") &&
+      !normQuery.includes("recommend") &&
+      !normQuery.includes("color") &&
+      !normQuery.includes("colours") &&
+      !normQuery.includes("rang"));
 
   const isNewArrivalsFaq =
     (normQuery.includes("new arrival") ||
@@ -274,6 +278,40 @@ function handleCategoryRecommendation(normQuery: string, lang: Lang): CatalogLoo
     normQuery.includes("پاجامہ")
   ) {
     const bew01 = PRODUCTS.find((p) => p.sku === "BEW01")!;
+
+    // A1. Specific inquiry about available sizes and/or colors in Kurta Shalwar
+    const isAskingSizesOrColors =
+      (normQuery.includes("size") || normQuery.includes("sizes") || normQuery.includes("naap")) &&
+      (normQuery.includes("color") ||
+        normQuery.includes("colour") ||
+        normQuery.includes("rang") ||
+        normQuery.includes("shade") ||
+        normQuery.includes("kn kn sa") ||
+        normQuery.includes("kon kon se") ||
+        normQuery.includes("hen") ||
+        normQuery.includes("hain") ||
+        normQuery.includes("available"));
+
+    if (isAskingSizesOrColors) {
+      const message: Record<Lang, string> = {
+        en: `In our **Boys Eastern Kurta Shalwar & Pajama Collection**, we have all popular sizes and stunning festive colors available in stock! ✨\n\n📏 **Available Sizes:**\n• **2–3Y, 3–4Y, 5–6Y, 7–8Y, 9–10Y, and 11–12Y** (fits children aged 2 up to 12 years comfortably)\n\n🎨 **Available Colors & Best-Sellers:**\n1. **Royal Cobalt Blue** (*BEW01* - Festive raw-silk jacquard kurta with white pajama, Rs. 2,450)\n2. **Sage Green** (*BEW02* - Subtle & modern festive kurta with trouser, Rs. 2,250)\n3. **Deep Festive Maroon** (*BEW03* - Premium Jamawar waistcoat suit, Rs. 3,450)\n4. **Soft Ivory Off-White** (*BEW04* - Delicate embroidered Eid kurta pajama, Rs. 2,350)\n\nAll our kurtas feature **100% breathable pure lawn inner lining** so they are super comfortable and never itch.\n\nWhich size or color would you like for your child?`,
+        roman: `Hamare **Boys Eastern Kurta Shalwar & Pajama Collection** mein tamam popular sizes aur khubsurat festive colors dastyab hain! ✨\n\n📏 **Dastyab Sizes:**\n• **2–3Y, 3–4Y, 5–6Y, 7–8Y, 9–10Y, aur 11–12Y** (2 saal se 12 saal tak ke bachon ke liye)\n\n🎨 **Dastyab Colors & Best-Sellers:**\n1. **Royal Cobalt Blue** (*BEW01* - Shahi raw-silk jacquard kurta white pajama ke sath, Rs. 2,450)\n2. **Sage Green** (*BEW02* - Nafees festive kurta trouser, Rs. 2,250)\n3. **Deep Festive Maroon** (*BEW03* - Premium Jamawar waistcoat suit, Rs. 3,450)\n4. **Soft Ivory Off-White** (*BEW04* - Eid special embroidered kurta, Rs. 2,350)\n\nHar kurte ke andar **100% naram lawn lining** lagi hai taake bache ko zara bhi chubhan ya kharish na ho.\n\nAap apne bache ke liye konsa age/size aur color pasand karein ge?`,
+        ur: `ہمارے **بوائز ایسٹرن کُرتا شلوار اور پاجامہ کلیکشن** میں تمام مقبول سائزز اور شاندار رنگ دستیاب ہیں! ✨\n\n📏 **دستیاب سائزز:**\n• **2–3 سال، 3–4 سال، 5–6 سال، 7–8 سال، 9–10 سال، اور 11–12 سال**\n\n🎨 **دستیاب رنگ اور مقبول ترین ڈیزائن:**\n1. **رائل کوبالٹ بلیو** (*BEW01* - کُرتا پاجامہ، 2,450 روپے)\n2. **سیج گرین** (*BEW02* - کُرتا ٹراؤزر، 2,250 روپے)\n3. **ڈِیپ مَرون** (*BEW03* - جماوار واسکٹ سوٹ، 3,450 روپے)\n4. **آئیوری وائٹ / آف وائٹ** (*BEW04* - عید اسپیشل کڑھائی والا کُرتا، 2,350 روپے)\n\nتمام کُرتوں کے اندر **100% نرم لان کی لائننگ** ہے تاکہ بچے کی جلد پر کوئی چبھن نہ ہو۔\n\nآپ اپنے بچے کے لیے کون سا سائز اور رنگ پسند کریں گے؟`,
+      };
+
+      return {
+        found: true,
+        product: bew01,
+        message,
+        quickChips: [
+          "Order Royal Cobalt (BEW01)",
+          "Order Sage Green (BEW02)",
+          "Size Chart Guide",
+          "Talk to Team",
+        ],
+      };
+    }
+
     const message: Record<Lang, string> = {
       en: `Our #1 bestselling and most loved kurta is the **Boys Royal Cobalt Festive Kurta Pajama (BEW01)** (Rs. 2,450, was Rs. 4,899 — 50% OFF, 4.9★ rating)! 🌟\n\nHere is why parents and children adore it:\n• **Authentic raw-silk jacquard look** with delicate threadwork along the band collar and placket.\n• **100% breathable soft lawn lining inside** so it never itches sensitive skin or chafes.\n• Comes complete with a matching crisp white elasticated pajama.\n• Ideal for Eid, family weddings, and Friday celebrations.\n\n💡 *Looking for something subtle & earthy?* Our **Boys Sage Green Kurta Trouser (BEW02)** (Rs. 2,250) is also a customer favorite!\n\nWould you like to place a Cash on Delivery order for this now?`,
       roman: `Maa Sadqay par hamara sab se zyada pasand kiya jane wala aur top-rated kurta **Boys Royal Cobalt Festive Kurta Pajama (BEW01)** hai (Qeemat: **Rs. 2,450**, pehle Rs. 4,899 — 50% OFF, 4.9★ rating)! 🌟\n\nWalidain isay is liye be-hadd pasand karte hain:\n• Shahi **raw-silk jacquard look** aur collar par nafees thread embroidery.\n• Andar **100% naram lawn lining** hai taake bachon ki gardan par zara bhi kharish ya chubhan na ho.\n• Sath crisp white elasticated pajama shamil hai.\n• Eid, shadiyon aur festive events ke liye behtareen choice hai.\n\n💡 *Agar aap halka aur subtle shade chahte hain*, to hamara **Boys Sage Green Kurta Trouser (BEW02)** (Rs. 2,250) bhi bohot maqbool hai!\n\nKya aap Royal Cobalt Kurta ka Cash on Delivery order abhi book karna chahte hain?`,

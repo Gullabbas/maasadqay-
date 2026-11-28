@@ -22,9 +22,9 @@ export const ORDER_ID_REGEX = /\b(MS-\d{6}-[A-Za-z0-9]{4}|MS\d{6,10}|\d{6,10})\b
 // Pakistani phone regex
 export const PHONE_REGEX = /\b(03\d{2}[-\s]?\d{7}|\+92[-\s]?3\d{2}[-\s]?\d{7})\b/;
 
-// Intent regex for tracking / locating an order or parcel
+// Intent regex for tracking / locating an order or parcel (including Pakistani WhatsApp phrasing like "Muja parcel receive ni huva")
 const TRACKING_INTENT_REGEX =
-  /(where is my (order|parcel|package)|tell me where (it is|my order is)|order (is )?not delivered|order nahi mila|parcel nahi mila|parcel kahan|order kahan|kahan pohncha|track (my )?(order|parcel)|tracking status|live orders? status|where it is now|delivery status|consignment)/i;
+  /(where is my (order|parcel|package)|tell me where (it is|my order is)|(order|parcel|package).*?(not delivered|receive (nahi|ni)|delivered (nahi|ni)|(nahi|ni) (mila|aya|pohncha|receive|deliver))|(nahi|ni) (mila|aya|pohncha|receive|deliver)|parcel (nahi|ni) mila|order (nahi|ni) mila|parcel kahan|order kahan|kahan pohncha|track (my )?(order|parcel)|tracking status|live orders? status|where it is now|delivery status|consignment|parcel abhi tak (nahi|ni)|آرڈر نہیں ملا|پارسل کہاں)/i;
 
 // Explicit order cancellation with ID regex
 const CANCEL_INTENT_REGEX =
@@ -37,8 +37,8 @@ export function lookupOrder(query: string, lang: Lang = "en"): OrderLookupResult
   const normQuery = normalize(query);
   const orderIdMatch = query.match(ORDER_ID_REGEX);
   const phoneMatch = query.match(PHONE_REGEX);
-  const hasTrackingIntent = TRACKING_INTENT_REGEX.test(query);
-  const hasCancelIntent = CANCEL_INTENT_REGEX.test(query);
+  const hasTrackingIntent = TRACKING_INTENT_REGEX.test(query) || TRACKING_INTENT_REGEX.test(normQuery);
+  const hasCancelIntent = CANCEL_INTENT_REGEX.test(query) || CANCEL_INTENT_REGEX.test(normQuery);
 
   // 1. ORDER CANCELLATION WITH ORDER ID
   if (hasCancelIntent && (orderIdMatch || phoneMatch)) {
@@ -73,6 +73,15 @@ export function lookupOrder(query: string, lang: Lang = "en"): OrderLookupResult
 
   // General policy cancellation questions without order ID should go to the cancel_order KB FAQ
   if (hasCancelIntent && !orderIdMatch && !phoneMatch) {
+    return { detected: false };
+  }
+
+  // Delivery delay complaints without order ID should go to the delivery_delay KB FAQ
+  if (
+    (normQuery.includes("der ho") || normQuery.includes("delayed") || normQuery.includes("delay")) &&
+    !orderIdMatch &&
+    !phoneMatch
+  ) {
     return { detected: false };
   }
 

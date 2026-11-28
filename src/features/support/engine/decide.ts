@@ -2,6 +2,7 @@ import { matchIntent, MatchResult } from "./match";
 import { lookupCatalog, CatalogLookupResult } from "./catalog-lookup";
 import { lookupOrder, OrderLookupResult } from "./order-lookup";
 import { handleReturns, ReturnHandlingResult } from "./returns-handler";
+import { normalize } from "./normalize";
 import { Lang } from "@/data/support/types";
 
 // Explicit questions asking if the assistant is an AI or bot
@@ -67,9 +68,16 @@ export function decide(
     return { type: "handoff", reason: "angry" };
   }
 
+  const normText = normalize(text);
+
   // 4a. Check Return & Exchange Intent FIRST if return/defect keywords are present
   const hasReturnOrExchange =
-    /(return|refund|wapsi|wapis|exchange|replace|badalna|defective|damaged|kharab|fitting|too tight|too big|chota hai|bara hai|واپسی|ریٹرن)/i.test(text);
+    /(return|refund|wapsi|wapis|exchange|replace|badalna|defective|damaged|kharab|fitting|too tight|too big|too small|too loose|too large|^small$|^tight$|^loose$|^chota$|^bara$|chota|bara|tight|khula|size.*?(issue|problem|masla)|(^|\b)[1-4](\b|$)|واپسی|ریٹرن)/i.test(
+      text
+    ) ||
+    /(return|refund|wapsi|wapis|exchange|replace|badalna|defective|damaged|kharab|fitting|too tight|too big|too small|too loose|too large|^small$|^tight$|^loose$|^chota$|^bara$|chota|bara|tight|khula|size.*?(issue|problem|masla)|(^|\b)[1-4](\b|$)|واپسی|ریٹرن)/i.test(
+      normText
+    );
   if (hasReturnOrExchange) {
     const returnRes = handleReturns(text, context.lang || "en");
     if (returnRes.handled) {

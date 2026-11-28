@@ -32,21 +32,21 @@ export interface ReturnHandlingResult {
 const ACTIONABLE_RETURN_REGEX =
   /(i want to return|return this|return my|wapsi karni hai|suit wapis karna|order wapis|return karna hai|refund chahiye|replace this|wapas bhejna hai|suit wapas|واپسی کرنی ہے|ریٹرن کرنا ہے)/i;
 
-// Size issue keywords (indicating child fitting issues)
+// Size issue keywords (indicating child fitting issues, WhatsApp Roman Urdu size issues, or option 1)
 const SIZE_ISSUE_REGEX =
-  /(size (issue|problem|chota|bara|nahi aya|does not fit|too (tight|small|loose|big|short|long))|chota hai|bara hai|tight hai|khula hai|fitting issue|size exchange|سائز (چھوٹا|بڑا|تبدیل|مسئلہ))/i;
+  /(^1\b|^option 1\b|size does(n't| not) fit|too (small|big|tight|loose|large|short|long)|size.*?(issue|problem|masla|chota|bara|tight|khula|fit|nahi|ni)|(chota|bara|tight|khula).*(hai|he|nikla|lag raha|hua)|fitting (issue|problem|kharab)|fit (nahi|ni)|size (exchange|swap)|سائز (چھوٹا|بڑا|تبدیل|مسئلہ)|^small$|^tight$|^loose$|^chota$|^bara$)/i;
 
-// Color / design issue keywords
+// Color / design issue keywords (or option 2)
 const COLOR_ISSUE_REGEX =
-  /(colou?r (issue|pasand nahi|change|different)|shade pasand nahi|dusra rang|color or design)/i;
+  /(^2\b|^option 2\b|colou?r (or|and)? ?design|colou?r preference|colou?r (issue|pasand nahi|change|different|kharab|sahi nahi)|shade (pasand nahi|change|different)|dusra rang|rang pasand|color change)/i;
 
-// Defective / damaged keywords
+// Defective / damaged keywords (or option 3)
 const DEFECT_ISSUE_REGEX =
-  /(defect|damaged?|faulty|phata|kharab|kharabi|stitching (issue|kharab)|stain|broken|سلائی خراب|پھٹا ہوا)/i;
+  /(^3\b|^option 3\b|defective or damaged|defect|damaged?|faulty|phata|kharab|kharabi|stitching (issue|kharab)|stain|broken|سلائی خراب|پھٹا ہوا)/i;
 
-// Explicit insistence on returning / refusing exchange
+// Explicit insistence on returning / refusing exchange (or option 4)
 const INSIST_RETURN_REGEX =
-  /(still want (to )?return|proceed with return|return hi karna|only refund|full refund|paisay wapas|wapsi hi|no exchange|just return|ریفرنڈ ہی|واپس ہی)/i;
+  /(^4\b|^option 4\b|changed mind|still want (to )?return|proceed with return|return hi karna|only refund|full refund|paisay wapas|wapsi hi|no exchange|just return|ریفرنڈ ہی|واپس ہی)/i;
 
 // Doorstep exchange selection
 const ACCEPT_EXCHANGE_REGEX =
@@ -80,12 +80,15 @@ export function handleReturns(query: string, lang: Lang = "en"): ReturnHandlingR
     return { handled: false };
   }
 
-  const isReturnTrigger = ACTIONABLE_RETURN_REGEX.test(query) || normQuery.includes("return query");
-  const isSizeIssue = SIZE_ISSUE_REGEX.test(query);
-  const isColorIssue = COLOR_ISSUE_REGEX.test(query);
-  const isDefectIssue = DEFECT_ISSUE_REGEX.test(query);
-  const isInsistReturn = INSIST_RETURN_REGEX.test(query);
-  const isAcceptExchange = ACCEPT_EXCHANGE_REGEX.test(query);
+  const isReturnTrigger =
+    ACTIONABLE_RETURN_REGEX.test(query) ||
+    ACTIONABLE_RETURN_REGEX.test(normQuery) ||
+    normQuery.includes("return query");
+  const isSizeIssue = SIZE_ISSUE_REGEX.test(query) || SIZE_ISSUE_REGEX.test(normQuery);
+  const isColorIssue = COLOR_ISSUE_REGEX.test(query) || COLOR_ISSUE_REGEX.test(normQuery);
+  const isDefectIssue = DEFECT_ISSUE_REGEX.test(query) || DEFECT_ISSUE_REGEX.test(normQuery);
+  const isInsistReturn = INSIST_RETURN_REGEX.test(query) || INSIST_RETURN_REGEX.test(normQuery);
+  const isAcceptExchange = ACCEPT_EXCHANGE_REGEX.test(query) || ACCEPT_EXCHANGE_REGEX.test(normQuery);
 
   if (!isReturnTrigger && !isSizeIssue && !isColorIssue && !isDefectIssue && !isInsistReturn && !isAcceptExchange) {
     return { handled: false };
